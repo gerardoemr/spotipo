@@ -2,11 +2,11 @@
 {% block title %}Admin — {{ brand }}{% endblock %}
 
 {% block content %}
-<div class="max-w-6xl mx-auto px-4 py-8 w-full">
+<div class="max-w-6xl mx-auto px-4 pt-16 pb-8 w-full">
 
-  <div class="flex items-center justify-between mb-6">
-    <h1 class="text-2xl font-bold text-gray-900">Guest Sessions</h1>
-    <span class="text-sm text-gray-500">Total: {{ pagination.total }}</span>
+  <div class="flex items-center justify-between gap-4 mb-6">
+    <h1 class="text-2xl font-bold" style="color: {{ primary_color }};">Guest Sessions</h1>
+    <span class="text-sm text-gray-500 whitespace-nowrap">Total: {{ pagination.total }}</span>
   </div>
 
   <!-- Search — live filtering via HTMX (falls back to GET submit without JS) -->
@@ -19,7 +19,7 @@
       autocomplete="off"
       hx-get="/admin"
       hx-trigger="input changed delay:300ms, search"
-      hx-target="#sessions-table"
+      hx-target="#sessions-rows"
       hx-swap="innerHTML"
       hx-indicator="#search-spinner"
       class="flex-1 max-w-xs px-4 py-2 text-sm border border-gray-300 rounded-lg
@@ -41,11 +41,41 @@
     {% endif %}
   </form>
 
-  <!-- Table -->
-  <div class="bg-white rounded-xl shadow border border-gray-100 overflow-hidden">
-    <div id="sessions-table">
-      {% include "admin_rows.html" %}
-    </div>
+  <!-- Table — on narrow screens, column 2 becomes a dropdown-selectable field.
+       `col` (Alpine) drives the `view-*` class; CSS in custom.css does the rest,
+       so it survives HTMX row swaps. -->
+  <div x-data="{ col: 'mac' }" :class="'view-' + col"
+       class="bg-white rounded-xl shadow border border-gray-100 overflow-hidden">
+    <table class="w-full text-sm text-left">
+      <thead class="bg-gray-50 text-gray-500 uppercase text-xs tracking-wider">
+        <tr>
+          <th class="px-5 py-3">Email</th>
+
+          <!-- Mobile-only: pick which field fills the second column -->
+          <th class="mobile-only px-3 py-2.5">
+            <select x-model="col"
+              class="w-full bg-white border border-gray-300 rounded-md px-2 py-1
+                     text-xs uppercase tracking-wider text-gray-600
+                     focus:outline-none focus:ring-2"
+              style="--tw-ring-color: {{ primary_color }};">
+              <option value="mac">MAC Address</option>
+              <option value="ssid">SSID</option>
+              <option value="status">Status</option>
+              <option value="created">Created</option>
+            </select>
+          </th>
+
+          <!-- Desktop column headers -->
+          <th class="swap-head px-5 py-3">MAC Address</th>
+          <th class="swap-head px-5 py-3">SSID</th>
+          <th class="swap-head px-5 py-3">Status</th>
+          <th class="swap-head px-5 py-3">Created</th>
+        </tr>
+      </thead>
+      <tbody id="sessions-rows" class="divide-y divide-gray-100">
+        {% include "admin_rows.html" %}
+      </tbody>
+    </table>
   </div>
 
   <!-- Pagination -->

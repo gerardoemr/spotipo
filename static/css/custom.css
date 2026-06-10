@@ -1,2 +1,21 @@
 /* Custom overrides — keep thin; Tailwind handles the heavy lifting */
 [x-cloak] { display: none !important; }
+
+/* ── Responsive admin table ───────────────────────────────────────────────
+   On narrow screens only two columns fit: Email + one selectable column.
+   A dropdown in the header (.mobile-only) picks which field fills column 2.
+   The active field is chosen by the `view-<field>` class set on an ancestor
+   (Alpine `:class`), so it keeps working after HTMX swaps the rows.        */
+@media (max-width: 767px) {
+  .mobile-only { display: table-cell; }   /* dropdown header — mobile only */
+  .swap-head   { display: none; }          /* desktop column headers hidden */
+  .swap-cell   { display: none; }          /* all swap body cells hidden... */
+  .view-mac     .swap-mac,
+  .view-ssid    .swap-ssid,
+  .view-status  .swap-status,
+  .view-created .swap-created { display: table-cell; }  /* ...except the chosen one */
+}
+@media (min-width: 768px) {
+  .mobile-only { display: none; }                       /* hide picker on desktop */
+  .swap-head, .swap-cell { display: table-cell; }       /* show every column */
+}
