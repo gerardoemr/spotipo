@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}{{ t.success_title }} — {{ brand }}{% endblock %}
+
+{% block content %}
+<div class="flex-1 flex flex-col"
+     x-data="successPage('{{ original_url | e }}')"
+     x-init="startCountdown()">
+
+  <!-- Green header (same shape as login) -->
+  <div class="relative px-6 pt-12 pb-24 text-center"
+       style="background-color: {{ primary_color }};">
+
+    {% if logo %}
+      <img src="{{ logo }}" alt="{{ brand }}"
+           class="h-24 w-24 mx-auto mb-4 object-contain rounded-full"
+           style="background-color: white; padding: 6px;" />
+    {% endif %}
+    <h1 class="text-3xl font-bold text-white tracking-wide">{{ brand }}</h1>
+
+    <svg class="absolute bottom-0 left-0 w-full" viewBox="0 0 1440 70"
+         preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,35 C240,70 480,0 720,35 C960,70 1200,0 1440,35 L1440,70 L0,70 Z"
+            fill="{{ bg_color }}" />
+    </svg>
+  </div>
+
+  <!-- Success card -->
+  <div class="flex-1 flex items-start justify-center px-4 pb-10 -mt-6">
+    <div class="w-full max-w-sm bg-white rounded-2xl shadow-xl text-center px-8 pt-10 pb-8"
+         style="border: 1px solid {{ primary_color }}18;">
+
+      <div class="mx-auto mb-5 w-16 h-16 rounded-full flex items-center justify-center"
+           style="background-color: {{ primary_color }}18;">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+             style="color: {{ primary_color }};">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                d="M5 13l4 4L19 7" />
+        </svg>
+      </div>
+
+      <h2 class="text-2xl font-bold tracking-wide" style="color: {{ primary_color }};">
+        {{ t.success_title }}
+      </h2>
+      <p class="mt-2 text-sm text-gray-500">
+        {{ t.success_intro }} <span class="font-semibold" style="color: {{ primary_color }};">{{ brand }}</span>.
+      </p>
+
+      {% if original_url %}
+        <p class="mt-6 text-sm text-gray-600">
+          {{ t.redirect_in }}
+          <span class="font-bold" style="color: {{ accent_color }};" x-text="countdown"></span>
+          {{ t.seconds }}
+        </p>
+        <a :href="originalUrl"
+           class="mt-3 inline-block text-sm font-semibold underline underline-offset-2"
+           style="color: {{ accent_color }};">
+          {{ t.go_now }}
+        </a>
+      {% else %}
+        <p class="mt-6 text-sm text-gray-400">{{ t.no_redirect }}</p>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function successPage(originalUrl) {
+    return {
+      originalUrl: originalUrl,
+      countdown: 5,
+      startCountdown() {
+        if (!this.originalUrl) return;
+        const t = setInterval(() => {
+          this.countdown--;
+          if (this.countdown <= 0) {
+            clearInterval(t);
+            window.location.href = this.originalUrl;
+          }
+        }, 1000);
+      },
+    };
+  }
+</script>
+{% endblock %}

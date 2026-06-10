@@ -1,0 +1,47 @@
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      DATABASE_URL: "mysql+pymysql://spotipo:${MYSQL_PASSWORD:-spotipo}@db/spotipo"
+      SECRET_KEY: "${SECRET_KEY:-change-me-in-production}"
+      UNIFI_HOST: "${UNIFI_HOST}"
+      UNIFI_PORT: "${UNIFI_PORT:-8443}"
+      UNIFI_USERNAME: "${UNIFI_USERNAME:-admin}"
+      UNIFI_PASSWORD: "${UNIFI_PASSWORD}"
+      UNIFI_SITE: "${UNIFI_SITE:-default}"
+      UNIFI_CONTROLLER_TYPE: "${UNIFI_CONTROLLER_TYPE:-classic}"
+      UNIFI_VERIFY_SSL: "${UNIFI_VERIFY_SSL:-false}"
+      GUEST_SESSION_MINUTES: "${GUEST_SESSION_MINUTES:-480}"
+      PORTAL_BRAND: "${PORTAL_BRAND:-Guest WiFi}"
+      PORTAL_LOGO_URL: "${PORTAL_LOGO_URL:-}"
+      PORTAL_PRIMARY_COLOR: "${PORTAL_PRIMARY_COLOR:-#1e40af}"
+      PORTAL_ACCENT_COLOR: "${PORTAL_ACCENT_COLOR:-#1d4ed8}"
+      PORTAL_BG_COLOR: "${PORTAL_BG_COLOR:-#f9fafb}"
+      UNIFI_MOCK: "${UNIFI_MOCK:-false}"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: spotipo
+      MYSQL_USER: spotipo
+      MYSQL_PASSWORD: "${MYSQL_PASSWORD:-spotipo}"
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:-rootpassword}"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root",
+             "-p${MYSQL_ROOT_PASSWORD:-rootpassword}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  mysql_data:

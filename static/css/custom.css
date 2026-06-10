@@ -1,0 +1,2 @@
+/* Custom overrides — keep thin; Tailwind handles the heavy lifting */
+[x-cloak] { display: none !important; }

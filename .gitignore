@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Environment — never commit real secrets; ship .env.example instead
+.env
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Docker / DB dumps
+*.sql

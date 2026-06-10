@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" class="h-full" style="background-color: {{ bg_color }};">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}{{ brand }}{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css') }}" />
+  <style>
+    body { font-family: 'Josefin Sans', sans-serif; }
+  </style>
+</head>
+<body class="h-full flex flex-col" style="background-color: {{ bg_color }};">
+
+  <!-- Language switcher -->
+  <div class="absolute top-3 right-3 z-20 flex items-center gap-1.5
+              bg-white/90 backdrop-blur rounded-full shadow px-1.5 py-1">
+    {% set back = request.full_path if request.method == 'GET' else '/' %}
+    {% for code, meta in languages.items() %}
+      <a href="{{ url_for('portal.set_lang', code=code, next=back) }}"
+         title="{{ meta.label }}"
+         class="block rounded-full overflow-hidden transition
+                {{ 'ring-2 ring-offset-1 opacity-100' if code == lang else 'opacity-50 hover:opacity-90' }}"
+         style="{{ 'box-shadow: 0 0 0 2px ' ~ primary_color ~ ';' if code == lang else '' }}">
+        <img src="https://flagcdn.com/w40/{{ meta.flag }}.png"
+             srcset="https://flagcdn.com/w80/{{ meta.flag }}.png 2x"
+             alt="{{ meta.label }}"
+             class="w-7 h-7 object-cover rounded-full" />
+      </a>
+    {% endfor %}
+  </div>
+
+  <main class="flex-1 flex flex-col">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="py-3 text-center text-xs" style="color: {{ primary_color }}; opacity: 0.6;">
+    {{ t.powered_by }} <span class="font-semibold">{{ brand }}</span>
+  </footer>
+</body>
+</html>
