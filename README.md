@@ -90,7 +90,7 @@ User connects to WiFi
 ## Project Structure
 
 ```
-spotipo/
+unifi-portal/
 ├── app/
 │   ├── __init__.py      # App factory
 │   ├── models.py        # SQLAlchemy models
