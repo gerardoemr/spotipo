@@ -96,6 +96,7 @@ unifi-portal/
 │   ├── models.py        # SQLAlchemy models
 │   ├── routes.py        # Route handlers
 │   ├── unifi.py         # UniFi Controller API client
+│   ├── i18n.py          # ES/EN translation strings
 │   └── templates/
 │       ├── base.html
 │       ├── login.html
